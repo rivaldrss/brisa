@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    
+    <!-- Título e descrição -->
+    <title>Brisa FM Tianguá · Viva esse Clima!</title>
+    <meta name="description" content="Ouça a Brisa FM Tianguá ao vivo. Viva esse clima! Rádio online com o melhor da música.">
+    
+    <!-- PWA Geral (Android) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#12314a">
+    
+    <!-- iOS específico -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Brisa FM">
+    <link rel="apple-touch-icon" href="icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icon-167x167.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180x180.png">
+    
+    <!-- Splash screens para iOS (opcional) -->
+    <link rel="apple-touch-startup-image" href="splash-iphone.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Reset e estilos base (mantidos iguais) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* melhora toque no iOS */
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1a2e 0%, #12314a 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #eef5ff;
+        }
+
+        .radio-card {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(10, 25, 40, 0.7);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%); /* importante para iOS */
+            border: 1px solid rgba(100, 180, 250, 0.2);
+            border-radius: 48px;
+            box-shadow: 0 30px 60px -10px rgba(0, 10, 30, 0.8), 0 0 0 1px rgba(90, 190, 255, 0.15) inset;
+            padding: 32px 24px;
+            transition: transform 0.2s ease;
+        }
+
+        .header-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .brand-badge {
+            background: rgba(0, 191, 255, 0.12);
+            padding: 6px 18px;
+            border-radius: 100px;
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            font-weight: 500;
+            color: #9fd9ff;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            margin-bottom: 12px;
+        }
+
+        .station-name {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            text-align: center;
+            color: white;
+            text-shadow: 0 4px 12px rgba(0, 140, 255, 0.5);
+            letter-spacing: -0.02em;
+        }
+
+        .station-slogan {
+            font-size: 1.2rem;
+            font-weight: 400;
+            background: linear-gradient(135deg, #b2e6ff, #7bc9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-section {
+            background: rgba(0, 20, 40, 0.45);
+            border-radius: 38px;
+            padding: 28px 18px 24px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .cover-art {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 12px 18px #00000060);
+        }
+
+        .logo-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #02223b, #144b70);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(70, 180, 255, 0.5);
+            box-shadow: 0 0 40px #0088ff40;
+            overflow: hidden;
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .logo-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #02223b, #144b70);
+            color: white;
+            font-size: 3rem;
+        }
+
+        .stream-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 18px;
+            border-radius: 60px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid #2c5a7a;
+        }
+
+        .live-badge {
+            background: #ff4d67;
+            color: white;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 40px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 12px #ff4d67aa;
+        }
+
+        .status-text {
+            color: #b4e2ff;
+            font-size: 0.9rem;
+        }
+
+        .audio-player-container {
+            width: 100%;
+            margin: 8px 0 16px;
+        }
+
+        /* Estilo unificado para áudio (iOS e Android) */
+        audio {
+            width: 100%;
+            height: 52px;
+            border-radius: 60px;
+            background: transparent;
+            outline: none;
+        }
+
+        /* Personalização para iOS */
+        audio::-webkit-media-controls-panel {
+            background-color: #082436;
+            border-radius: 60px;
+            border: 1px solid #256a96;
+        }
+
+        audio::-webkit-media-controls-play-button {
+            background-color: #2f9eff;
+            border-radius: 50%;
+        }
+
+        audio::-webkit-media-controls-current-time-display,
+        audio::-webkit-media-controls-time-remaining-display {
+            color: white;
+            font-weight: 500;
+        }
+
+        .volume-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            margin: 20px 0 8px;
+        }
+
+        .volume-btn {
+            background: rgba(16, 50, 80, 0.7);
+            border: 1px solid #2d79b0;
+            color: #cceaff;
+            width: 60px;
+            height: 60px;
+            border-radius: 40px;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            box-shadow: 0 6px 10px #00000040;
+            -webkit-touch-callout: none; /* evita menu no iOS */
+            -webkit-user-select: none;
+        }
+
+        .volume-btn:hover {
+            background: #1b5f8f;
+            color: white;
+            border-color: #70cdff;
+            transform: scale(1.08);
+        }
+
+        .volume-btn:active {
+            transform: scale(0.95); /* feedback tátil no iOS */
+        }
+
+        .volume-level {
+            color: #b0e0ff;
+            font-size: 1rem;
+            min-width: 60px;
+            text-align: center;
+            font-weight: 500;
+            background: rgba(0, 30, 50, 0.5);
+            padding: 6px 14px;
+            border-radius: 60px;
+            border: 1px solid #3478a0;
+        }
+
+        .listen-counter {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #95c6e5;
+            margin-top: 16px;
+        }
+
+        /* Botão especial para iOS (quando autoplay é bloqueado) */
+        .ios-play-button {
+            background: #2f9eff;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 20px;
+            width: 100%;
+            cursor: pointer;
+            display: none; /* só aparece quando necessário */
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 10px 20px rgba(0,100,200,0.3);
+        }
+
+        .ios-play-button i {
+            font-size: 1.5rem;
+        }
+
+        .social-section {
+            text-align: center;
+        }
+
+        .social-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 400;
+            color: #92badd;
+            margin-bottom: 20px;
+        }
+
+        .social-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .social-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(120, 190, 255, 0.2);
+            border-radius: 60px;
+            padding: 12px 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #f0f9ff;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.25s;
+            box-shadow: 0 10px 15px -10px #000;
+            flex: 0 1 auto;
+            min-width: 130px;
+            justify-content: center;
+            cursor: pointer;
+            -webkit-touch-callout: none;
+        }
+
+        .social-btn:active {
+            transform: scale(0.97); /* feedback toque no iOS */
+        }
+
+        .social-btn[data-social="facebook"]:active { background: #1877f2; }
+        .social-btn[data-social="youtube"]:active { background: #ff0000; }
+        .social-btn[data-social="instagram"]:active { background: #d6249f; }
+        .social-btn[data-social="twitter"]:active { background: #1DA1F2; }
+        .social-btn[data-social="whatsapp"]:active { background: #25D366; }
+        .social-btn[data-social="share"]:active { background: #7f8c8d; }
+
+        .footer-tag {
+            margin-top: 32px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #7da5c4;
+            border-top: 1px dashed #1f4d70;
+            padding-top: 20px;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        .pulse-icon {
+            animation: pulse 2s infinite;
+        }
+
+        /* Aviso de instalação no iOS */
+        .install-ios-hint {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 12px;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: #b0e0ff;
+            text-align: center;
+            border: 1px dashed #4a8bb7;
+            display: none;
+        }
+
+        .install-ios-hint i {
+            margin-right: 6px;
+            color: #4a8bb7;
+        }
+    </style>
+</head>
+<body>
+    <div class="radio-card">
+        <div class="header-brand">
+            <div class="brand-badge">
+                <i class="fas fa-signal"></i>  AO VIVO · 24H
+            </div>
+            <h1 class="station-name">BRISA FM<br>TIANGUÁ</h1>
+            <div class="station-slogan">
+                <i class="fas fa-sun"></i>  Viva esse Clima!  <i class="fas fa-wind"></i>
+            </div>
+        </div>
+
+        <div class="player-section">
+            <div class="cover-art">
+                <div class="logo-circle">
+                    <img src="icon-512x512.png" 
+                         alt="Brisa FM Tianguá Logo"
+                         onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'logo-fallback\'><i class=\'fas fa-radio\'></i></div>';">
+                </div>
+            </div>
+
+            <div class="stream-status">
+                <span class="live-badge"><i class="fas fa-circle" style="font-size: 0.6rem; margin-right: 4px;"></i> AO VIVO</span>
+                <span class="status-text">streaming · 128kbps</span>
+            </div>
+
+            <div class="audio-player-container">
+                <audio id="radioPlayer" controls controlsList="nodownload" preload="metadata">
+                    <source src="https://stm13.xcast.com.br:10158/stream" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+            </div>
+
+            <!-- Botão especial para iOS (ativar áudio) -->
+            <button class="ios-play-button" id="iosPlayButton">
+                <i class="fas fa-play-circle"></i> Tocar Rádio
+            </button>
+
+            <div class="volume-controls">
+                <button class="volume-btn" id="volumeDownBtn" title="Diminuir volume"><i class="fas fa-volume-down"></i></button>
+                <span class="volume-level" id="volumePercent">70%</span>
+                <button class="volume-btn" id="volumeUpBtn" title="Aumentar volume"><i class="fas fa-volume-up"></i></button>
+            </div>
+
+            <div class="listen-counter">
+                <i class="fas fa-headphones"></i> sintonize e sinta a brisa
+            </div>
+
+            <!-- Dica de instalação para iOS -->
+            <div class="install-ios-hint" id="iosInstallHint">
+                <i class="fas fa-arrow-up"></i> Para instalar no iPhone: toque em <i class="fas fa-share-from-square"></i> e depois "Adicionar à Tela de Início"
+            </div>
+        </div>
+
+        <div class="social-section">
+            <div class="social-title">SIGA A BRISA</div>
+            <div class="social-grid">
+                <a href="https://www.facebook.com/brisafmtiangua" target="_blank" rel="noopener" class="social-btn" data-social="facebook">
+                    <i class="fab fa-facebook-f"></i> Facebook
+                </a>
+                <a href="https://www.youtube.com/@brisafmtiangua" target="_blank" rel="noopener" class="social-btn" data-social="youtube">
+                    <i class="fab fa-youtube"></i> YouTube
+                </a>
+                <a href="https://www.instagram.com/brisafmtiangua/" target="_blank" rel="noopener" class="social-btn" data-social="instagram">
+                    <i class="fab fa-instagram"></i> Instagram
+                </a>
+                <a href="https://twitter.com/brisafmtiangua" target="_blank" rel="noopener" class="social-btn" data-social="twitter">
+                    <i class="fab fa-x-twitter"></i> Twitter
+                </a>
+                <a href="https://wa.me/5588999999999?text=Olá!%20Estou%20ouvindo%20a%20Brisa%20FM%20Tianguá!" target="_blank" rel="noopener" class="social-btn" data-social="whatsapp">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+                <button class="social-btn" id="shareBtn" data-social="share">
+                    <i class="fas fa-share-alt"></i> Compartilhar
+                </button>
+            </div>
+        </div>
+
+        <div class="footer-tag">
+            <i class="fas fa-location-dot"></i> Tianguá · Ceará · Brasil <i class="fas fa-mountain"></i>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const audio = document.getElementById('radioPlayer');
+            const volumeDown = document.getElementById('volumeDownBtn');
+            const volumeUp = document.getElementById('volumeUpBtn');
+            const volumePercent = document.getElementById('volumePercent');
+            const iosPlayButton = document.getElementById('iosPlayButton');
+            const iosInstallHint = document.getElementById('iosInstallHint');
+            
+            // Detecta iOS
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isStandalone = window.navigator.standalone; // true se está rodando como app (tela inicial)
+            
+            console.log('📱 iOS:', isIOS, '| Standalone:', isStandalone);
+
+            // Mostra dica de instalação apenas no iOS e quando não está instalado
+            if (isIOS && !isStandalone) {
+                iosInstallHint.style.display = 'block';
+            }
+
+            // Configuração inicial do volume
+            audio.volume = 0.7;
+            volumePercent.innerText = '70%';
+
+            // Controles de volume
+            volumeUp.addEventListener('click', () => {
+                let newVol = audio.volume + 0.1;
+                if (newVol > 1.0) newVol = 1.0;
+                audio.volume = newVol;
+                volumePercent.innerText = Math.round(newVol * 100) + '%';
+            });
+
+            volumeDown.addEventListener('click', () => {
+                let newVol = audio.volume - 0.1;
+                if (newVol < 0.0) newVol = 0.0;
+                audio.volume = newVol;
+                volumePercent.innerText = Math.round(newVol * 100) + '%';
+            });
+
+            audio.addEventListener('volumechange', () => {
+                volumePercent.innerText = Math.round(audio.volume * 100) + '%';
+            });
+
+            // Função para tocar áudio (com tratamento específico para iOS)
+            function playAudio() {
+                audio.play()
+                    .then(() => {
+                        console.log('✅ Áudio tocando');
+                        iosPlayButton.style.display = 'none'; // esconde botão especial
+                    })
+                    .catch(err => {
+                        console.log('❌ Erro ao tocar:', err);
+                        // No iOS, mostra o botão especial se falhar
+                        if (isIOS) {
+                            iosPlayButton.style.display = 'flex';
+                        }
+                    });
+            }
+
+            // Tenta autoplay (funciona no Android, pode falhar no iOS)
+            playAudio();
+
+            // Botão especial para iOS (quando autoplay falha)
+            iosPlayButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                playAudio();
+            });
+
+            // Estratégia para iOS: qualquer toque na tela pode ajudar a ativar o áudio
+            if (isIOS) {
+                document.body.addEventListener('touchstart', function enableAudio() {
+                    // Toca se ainda não estiver tocando e o botão especial estiver visível
+                    if (audio.paused && iosPlayButton.style.display === 'flex') {
+                        playAudio();
+                    }
+                    // Remove após primeira tentativa (opcional)
+                }, { once: true });
+            }
+
+            // Botão de compartilhar (com fallback)
+            const shareBtn = document.getElementById('shareBtn');
+            shareBtn.addEventListener('click', function() {
+                const shareData = {
+                    title: 'Brisa FM Tianguá',
+                    text: 'Viva esse Clima! 📻 Ouça a rádio ao vivo',
+                    url: window.location.href
+                };
+
+                if (navigator.share) {
+                    navigator.share(shareData)
+                        .then(() => console.log('✅ Compartilhado'))
+                        .catch(err => {
+                            if (err.name !== 'AbortError') {
+                                fallbackShare();
+                            }
+                        });
+                } else {
+                    fallbackShare();
+                }
+            });
+
+            function fallbackShare() {
+                const dummy = document.createElement('input');
+                dummy.value = window.location.href;
+                document.body.appendChild(dummy);
+                dummy.select();
+                document.execCommand('copy');
+                document.body.removeChild(dummy);
+                alert('🔗 Link copiado para a área de transferência!');
+            }
+
+            // Service Worker
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('sw.js')
+                        .then(reg => console.log('✅ Service Worker registrado'))
+                        .catch(err => console.log('❌ Service Worker erro:', err));
+                });
+            }
+
+            // Mostra instruções específicas para iOS
+            if (isIOS && !isStandalone) {
+                console.log('💡 Para instalar no iPhone: use o menu Compartilhar > Adicionar à Tela de Início');
+            }
+
+        })();
+    </script>
+
+    <noscript>
+        <div style="background:red; color:white; padding:1rem; text-align:center;">JavaScript necessário para a melhor experiência.</div>
+    </noscript>
+</body>
+</html>
